@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quiz Master - Aurora</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+
+  body {
+    background: radial-gradient(ellipse at top, #00c9a7 0%, #005f73 35%, #1a1a3e 70%, #0a0a1a 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ستاره‌های شفق */
+  body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.9), transparent),
+      radial-gradient(2px 2px at 70% 20%, rgba(0,255,200,0.7), transparent),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 85% 60%, rgba(180,120,255,0.7), transparent),
+      radial-gradient(1px 1px at 10% 85%, rgba(0,255,200,0.6), transparent);
+    background-size: 200px 200px;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .container {
+    background: rgba(10, 20, 40, 0.82);
+    border-radius: 26px;
+    padding: 32px;
+    max-width: 530px;
+    width: 100%;
+    border: 2px solid rgba(0, 255, 200, 0.5);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.6), 0 0 50px rgba(0, 255, 200, 0.25), inset 0 0 40px rgba(0, 255, 200, 0.05);
+    position: relative;
+    z-index: 1;
+  }
+
+  .header {
+    text-align: center;
+    color: #00ffc8;
+    font-size: 27px;
+    font-weight: 900;
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(0,255,200,0.8);
+  }
+  .subtitle {
+    text-align: center;
+    color: #9ad8ff;
+    font-size: 13px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .name-box {
+    background: rgba(0, 0, 0, 0.45);
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(0,255,200,0.35);
+    text-align: center;
+  }
+  .name-box label { color: #00ffc8; font-size: 13px; display: block; margin-bottom: 8px; font-weight: 700; }
+  .name-box input {
+    width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #335577;
+    background: #0a1428; color: #fff; font-size: 16px; text-align: center; outline: none; font-weight: 700;
+  }
+  .name-box input:focus { border-color: #00ffc8; box-shadow: 0 0 12px rgba(0,255,200,0.5); }
+
+  .diff-btn {
+    display: block; width: 100%; padding: 16px; margin: 10px 0;
+    border: 1px solid rgba(0,255,200,0.5); border-radius: 14px;
+    font-size: 17px; font-weight: 900; cursor: pointer; transition: all 0.22s ease;
+    letter-spacing: 1px; box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .diff-btn:hover { transform: translateY(-3px); filter: brightness(1.15); }
+  .diff-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+
+  .easy { background: linear-gradient(90deg, #00e676, #00b36b); color: #00220f; }
+  .normal { background: linear-gradient(90deg, #00e5ff, #00b0ff); color: #002233; }
+  .hard { background: linear-gradient(90deg, #ff5252, #d32f2f); color: #fff; }
+  .impossible { background: linear-gradient(90deg, #b388ff, #7c4dff); color: #fff; }
+
+  .duel-btn { background: linear-gradient(90deg, #00ffc8, #00a896); color: #002233; margin-top: 16px; }
+
+  .leaderboard-box {
+    background: rgba(0,0,0,0.45); border-radius: 14px; padding: 15px; margin-top: 20px;
+    border: 1px solid rgba(0,255,200,0.3);
+  }
+  .leaderboard-box h3 {
+    color: #00ffc8; font-size: 14px; text-align: center; margin-bottom: 10px;
+    border-bottom: 1px solid rgba(0,255,200,0.3); padding-bottom: 8px; letter-spacing: 1px; font-weight: 900;
+  }
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    color: #d0f0ff; font-size: 14px; padding: 6px 0;
+    border-bottom: 1px solid rgba(0,255,200,0.12); font-weight: 700;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { color: #00ffc8; font-weight: 900; width: 35px; }
+  .lb-name { flex: 1; padding-left: 8px; }
+  .lb-score { color: #00ffc8; font-weight: 900; }
+
+  #gameScreen { display: none; }
+  .top-bar {
+    display: flex; justify-content: space-between; background: rgba(0,0,0,0.5);
+    padding: 12px 18px; border-radius: 12px; color: #00ffc8; font-weight: 900;
+    margin-bottom: 16px; border: 1px solid rgba(0,255,200,0.3); font-size: 15px;
+  }
+  .timer-bar { height: 10px; background: rgba(0,0,0,0.5); border-radius: 6px; margin-bottom: 20px; overflow: hidden; border: 1px solid rgba(0,255,200,0.2); }
+  .timer-fill { height: 100%; background: linear-gradient(90deg, #00ffc8, #00e5ff); width: 100%; transition: width 0.1s linear; box-shadow: 0 0 12px rgba(0,255,200,0.8); }
+
+  .question-box {
+    text-align: center; padding: 28px 18px; background: rgba(0,0,0,0.45);
+    border-radius: 18px; margin-bottom: 20px; min-height: 165px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    color: #fff; font-size: 21px; font-weight: 700; border: 1px solid rgba(0,255,200,0.3);
+  }
+  .emoji { font-size: 78px; margin-bottom: 12px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); animation: pop 0.35s ease; }
+  @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .def-text { font-size: 18px; color: #d0f0ff; line-height: 1.5; font-weight: 600; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option {
+    padding: 18px 12px; border: 2px solid rgba(0,255,200,0.5); border-radius: 14px;
+    background: rgba(0,0,0,0.4); color: #00ffc8; cursor: pointer;
+    font-size: 16px; font-weight: 900; transition: all 0.2s ease;
+    text-align: center; word-wrap: break-word;
+  }
+  .option:hover:not(:disabled) { background: #00ffc8; color: #002233; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,255,200,0.3); }
+  .option.correct { background: #00e676; color: #00220f; border-color: #00e676; }
+  .option.wrong { background: #ff5252; color: #fff; border-color: #ff5252; }
+  .option:disabled { cursor: not-allowed; opacity: 0.75; }
+
+  #resultScreen { display: none; text-align: center; color: #fff; }
+  .score-big { font-size: 58px; color: #00ffc8; font-weight: 900; margin: 15px 0; text-shadow: 0 0 25px rgba(0,255,200,0.6); }
+  .result-msg {
+    font-size: 17px; margin-bottom: 22px; padding: 16px; border-radius: 14px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(0,255,200,0.3); line-height: 1.55; font-weight: 600;
+  }
+  .action-btn {
+    padding: 14px 26px; background: linear-gradient(90deg, #00ffc8, #00e5ff); color: #002233;
+    border: none; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer;
+    margin: 5px; transition: 0.2s; box-shadow: 0 4px 0 #008b8b;
+  }
+  .action-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .action-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #008b8b; }
+
+  .duel-bar {
+    display: flex; justify-content: space-between; background: rgba(0,0,0,0.5);
+    padding: 12px; border-radius: 12px; margin-bottom: 15px;
+    border: 1px solid rgba(0,255,200,0.3); font-weight: 900; color: #00ffc8;
+  }
+  .duel-bar span { flex: 1; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">👑 ENGLISH QUIZ</div>
+  <div class="subtitle">By Mr.SinaRezaei</div>
+
+  <div id="startScreen">
+    <div class="name-box">
+      <label>Enter your name for Leaderboard:</label>
+      <input type="text" id="username" placeholder="Your Name" maxlength="15">
+    </div>
+    <button class="diff-btn easy" onclick="startGame('easy')">🟢 EASY</button>
+    <button class="diff-btn normal" onclick="startGame('normal')">🟡 NORMAL</button>
+    <button class="diff-btn hard" onclick="startGame('hard')">🔴 HARD</button>
+    <button class="diff-btn impossible" onclick="startGame('impossible')">🟣 IMPOSSIBLE</button>
+    <button class="diff-btn duel-btn" onclick="startDuel('normal')">🤖 DUEL WITH BOT</button>
+
+    <div class="leaderboard-box">
+      <h3>🏆 GLOBAL LEADERBOARD</h3>
+      <div id="lbList">No records yet.</div>
+    </div>
+  </div>
+
+  <div id="gameScreen">
+    <div class="top-bar">
+      <span id="labelQ">Q: 1/10</span>
+      <span id="labelS">Score: 0</span>
+    </div>
+    <div id="duelInfo" class="duel-bar" style="display:none;">
+      <span>👤 You: <span id="pScore">0</span></span>
+      <span>🤖 Bot: <span id="bScore">0</span></span>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="question-box" id="questionBox"></div>
+    <div class="options" id="optionsBox"></div>
+  </div>
+
+  <div id="resultScreen">
+    <h2 style="color:#00ffc8;">GAME OVER</h2>
+    <div class="score-big" id="finalScore">0</div>
+    <div class="result-msg" id="finalMessage"></div>
+    <button class="action-btn" onclick="goMenu()">🏠 MENU</button>
+    <button class="action-btn" onclick="restart()">🔄 PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+  // بانک کلمات با تعریف‌های یکتا (بدون ابهام بین گزینه‌ها)
+  const WORDS = {
+    easy: [
+      {e:"🍎",w:"Apple",d:"A common red or green fruit"},{e:"🍌",w:"Banana",d:"A long yellow fruit"},
+      {e:"🍊",w:"Orange",d:"A round citrus fruit"},{e:"🍇",w:"Grape",d:"A small purple fruit"},
+      {e:"🐱",w:"Cat",d:"A small furry pet that meows"},{e:"🐶",w:"Dog",d:"A loyal pet that barks"},
+      {e:"🐘",w:"Elephant",d:"A very large animal with a trunk"},{e:"🦁",w:"Lion",d:"The king of the jungle"},
+      {e:"🚗",w:"Car",d:"A vehicle with four wheels"},{e:"🚌",w:"Bus",d:"A large vehicle for many passengers"},
+      {e:"✈️",w:"Airplane",d:"A flying vehicle for long trips"},{e:"🚲",w:"Bicycle",d:"A two-wheeled pedal vehicle"},
+      {e:"🏠",w:"House",d:"A building where people live"},{e:"🏫",w:"School",d:"A place where children learn"},
+      {e:"🌳",w:"Tree",d:"A tall plant with leaves"},{e:"🌹",w:"Rose",d:"A beautiful flower with thorns"},
+      {e:"📚",w:"Book",d:"A set of pages with text"},{e:"🖊️",w:"Pen",d:"A tool for writing with ink"},
+      {e:"🪑",w:"Chair",d:"A piece of furniture to sit on"},{e:"🚪",w:"Door",d:"An entrance to a room"},
+      {e:"🌞",w:"Sun",d:"The bright star in our sky"},{e:"🌙",w:"Moon",d:"The bright object at night"},
+      {e:"⭐",w:"Star",d:"A bright point in the night sky"},{e:"☁️",w:"Cloud",d:"A white shape in the sky"},
+      {e:"💧",w:"Water",d:"A clear liquid we drink"},{e:"🔥",w:"Fire",d:"Hot flames that burn"},
+      {e:"🍕",w:"Pizza",d:"A round dish with cheese"},{e:"☂️",w:"Umbrella",d:"A tool that protects from rain"},
+      {e:"🐟",w:"Fish",d:"An animal that lives in water"},{e:"🐦",w:"Bird",d:"An animal with feathers that flies"},
+      {e:"🌸",w:"Flower",d:"A colorful part of a plant"},{e:"🍓",w:"Strawberry",d:"A small red fruit with seeds"}
+    ],
+    normal: [
+      {e:"⛰️",w:"Mountain",d:"A very tall natural landform"},{e:"💻",w:"Computer",d:"An electronic machine for data"},
+      {e:"🏥",w:"Hospital",d:"A place where sick people are treated"},{e:"🎓",w:"University",d:"A place for higher education"},
+      {e:"🌸",w:"Beautiful",d:"Extremely attractive or pleasing"},{e:"⚠️",w:"Dangerous",d:"Likely to cause harm"},
+      {e:"📖",w:"Knowledge",d:"Information and skills acquired"},{e:"📚",w:"Library",d:"A place with many books"},
+      {e:"🍽️",w:"Restaurant",d:"A place where you buy and eat meals"},{e:"🌍",w:"Environment",d:"The natural world around us"},
+      {e:"🧠",w:"Intelligent",d:"Having a high ability to learn"},{e:"💰",w:"Expensive",d:"Costing a lot of money"},
+      {e:"🌦️",w:"Weather",d:"The state of the atmosphere"},{e:"✈️",w:"Holiday",d:"A time of rest and travel"},
+      {e:"🗣️",w:"Language",d:"A system of communication"},{e:"🏛️",w:"Culture",d:"The customs and beliefs of a society"}
+    ],
+    hard: [
+      {e:"✨",w:"Extraordinary",d:"Very unusual and amazing"},
+      {e:"🛡️",w:"Responsibility",d:"A duty that you must do"},
+      {e:"🎯",w:"Opportunity",d:"A good chance to do something"},
+      {e:"📡",w:"Communication",d:"The act of sharing information"},
+      {e:"🗽",w:"Independence",d:"Freedom from the control of others"},
+      {e:"🔥",w:"Determination",d:"The quality of never giving up"},
+      {e:"🧪",w:"Sophisticated",d:"Very advanced and complex"},
+      {e:"🧘",w:"Concentration",d:"The ability to focus your mind"},
+      {e:"🔄",w:"Transformation",d:"A complete change in form"},
+      {e:"🤔",w:"Misunderstanding",d:"A failure to understand correctly"},
+      {e:"🏆",w:"Achievement",d:"Something done successfully"},
+      {e:"🗣️",w:"Pronunciation",d:"The correct way to say a word"},
+      {e:"🎨",w:"Imagination",d:"The ability to create new ideas"},
+      {e:"💪",w:"Perseverance",d:"Continuing despite difficulty"}
+    ],
+    impossible: [
+      {e:"🤯",w:"Unbelievable",d:"Impossible to believe; amazing"},
+      {e:"💪",w:"Perseverance",d:"Continuing to try despite difficulty"},
+      {e:"🎭",w:"Sophisticated",d:"Very advanced, complex, and refined"},
+      {e:"🔬",w:"Microbiology",d:"The study of tiny living things"},
+      {e:"🌌",w:"Astronomical",d:"Related to stars and space"},
+      {e:"🧬",w:"Genetic",d:"Related to genes and heredity"},
+      {e:"📊",w:"Statistical",d:"Related to the analysis of numbers"},
+      {e:"🏛️",w:"Constitutional",d:"Related to the basic law of a country"},
+      {e:"🧠",w:"Psychological",d:"Related to the mind and behavior"},
+      {e:"🌐",w:"International",d:"Between or among different countries"},
+      {e:"⚙️",w:"Mechanical",d:"Related to machines and engines"},
+      {e:"💡",w:"Philosophical",d:"Related to the study of deep ideas"}
+    ]
+  };
+
+  let qs = [], idx = 0, score = 0, locked = false, timer, diff = "";
+  let isDuel = false, playerScore = 0, botScore = 0, botTimer = null;
+
+  function startGame(d) { isDuel = false; startCore(d); }
+  function startDuel(d) { isDuel = true; startCore(d); }
+
+  function startCore(d) {
+    diff = d; qs = []; idx = 0; score = 0; playerScore = 0; botScore = 0;
+    let bank = WORDS[d]; let used = [];
+    while(qs.length < 10) {
+      let r = Math.floor(Math.random() * bank.length);
+      if(used.includes(r)) continue;
+      used.push(r);
+      let item = bank[r];
+      let wrongs = [];
+      while(wrongs.length < 3) {
+        let w = Math.floor(Math.random() * bank.length);
+        if(w !== r && !wrongs.includes(bank[w].w)) wrongs.push(bank[w].w);
+      }
+      qs.push({ e: item.e, w: item.w, d: item.d, opts: [item.w, ...wrongs] });
+    }
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('duelInfo').style.display = isDuel ? 'flex' : 'none';
+    document.getElementById('pScore').innerText = "0";
+    document.getElementById('bScore').innerText = "0";
+    showQ();
+  }
+
+  function showQ() {
+    locked = false;
+    clearInterval(timer);
+    clearTimeout(botTimer);
+    let q = qs[idx];
+    document.getElementById('labelQ').innerText = "Q: " + (idx+1) + "/" + qs.length;
+    document.getElementById('labelS').innerText = isDuel ? "Duel" : ("Score: " + score);
+
+    let qBox = document.getElementById('questionBox');
+    // فقط ایموجی یا تعریف — بدون سوال متنی بی‌معنی
+    if (q.e) {
+      qBox.innerHTML = `<div class="emoji">${q.e}</div><div>What is this?</div>`;
+    } else {
+      qBox.innerHTML = `<div class="def-text">"${q.d}"</div><div style="margin-top:10px;font-size:16px;color:#9ad8ff;">Which word matches this definition?</div>`;
+    }
+
+    let optsBox = document.getElementById('optionsBox');
+    optsBox.innerHTML = "";
+    let shuffled = [...q.opts].sort(() => Math.random() - 0.5);
+    shuffled.forEach(o => {
+      let btn = document.createElement("button");
+      btn.className = "option";
+      btn.innerText = o;
+      btn.addEventListener("click", function() { check(this, o, q.w); });
+      optsBox.appendChild(btn);
+    });
+
+    let tf = document.getElementById('timerFill');
+    tf.style.width = "100%";
+    let timeLimit = (diff === 'impossible') ? 5 : 15;
+    let start = Date.now();
+    timer = setInterval(() => {
+      let el = (Date.now() - start) / 1000;
+      tf.style.width = Math.max(0, 100 - (el/timeLimit)*100) + "%";
+      if(el >= timeLimit) { clearInterval(timer); timeOut();}
+    }, 50);
+
+    if(isDuel) {
+      let botDelay = 1500 + Math.random() * 4000;
+      botTimer = setTimeout(() => {
+        if(locked) return;
+        if(Math.random() < 0.7) botScore += 10;
+        document.getElementById('bScore').innerText = botScore;
+      }, botDelay);
+    }
+  }
+
+  function check(btn, sel, ans) {
+    if(locked) return;
+    locked = true;
+    clearInterval(timer);
+    clearTimeout(botTimer);
+    let btns = document.querySelectorAll('.option');
+    btns.forEach(b => b.disabled = true);
+
+    if(sel === ans) {
+      btn.classList.add('correct');
+      if(isDuel) { playerScore += 10; document.getElementById('pScore').innerText = playerScore; }
+      else { score += 10; document.getElementById('labelS').innerText = "Score: " + score; }
+    } else {
+      btn.classList.add('wrong');
+      btns.forEach(b => { if(b.innerText === ans) b.classList.add('correct'); });
+    }
+    setTimeout(nextQ, 850);
+  }
+
+  function timeOut() {
+    if(locked) return;
+    locked = true;
+    let btns = document.querySelectorAll('.option');
+    btns.forEach(b => { b.disabled = true; if(b.innerText === qs[idx].w) b.classList.add('correct'); });
+    setTimeout(nextQ, 900);
+  }
+
+  function nextQ() {
+    idx++;
+    if(idx < qs.length) showQ();
+    else showResult();
+  }
+
+  function showResult() {
+    clearInterval(timer);
+    clearTimeout(botTimer);
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+
+    if(isDuel) {
+      document.getElementById('finalScore').innerText = playerScore + " - " + botScore;
+      let msg = playerScore > botScore ? "🏆 YOU WIN! You defeated the bot " + playerScore + " to " + botScore + "!" :
+                (playerScore < botScore ? "🤖 BOT WINS! The bot beat you " + botScore + " to " + playerScore + ". Try again!" :
+                "🤝 DRAW! You both scored " + playerScore + ".");
+      document.getElementById('finalMessage').innerText = msg;
+    } else {
+      let maxS = qs.length * 10;
+      document.getElementById('finalScore').innerText = score + " / " + maxS;
+      let msg = score === maxS ? "🏆 PERFECT! You are a true master!" :
+                (score >= maxS * 0.8 ? "👏 EXCELLENT! Very close to perfect!" :
+                (score >= maxS * 0.5 ? "🙂 GOOD! Keep pushing!" : "💪 NOT BAD, but you can do better."));
+      document.getElementById('finalMessage').innerText = msg;
+      if(score > 0) saveScore(score);
+    }
+  }
+
+  function saveScore(s) {
+    try {
+      let name = document.getElementById('username').value.trim() || "Guest";
+      let data = JSON.parse(localStorage.getItem('quizLB')) || [];
+      data.push({ n: name, s: s });
+      data.sort((a,b) => b.s - a.s);
+      data = data.slice(0, 10);
+      localStorage.setItem('quizLB', JSON.stringify(data));
+      loadLeaderboard();
+    } catch(e) {}
+  }
+
+  function loadLeaderboard() {
+    try {
+      let list = document.getElementById('lbList');
+      let data = JSON.parse(localStorage.getItem('quizLB')) || [];
+      if(data.length === 0) { list.innerHTML = "<div style='color:#888; text-align:center; font-size:13px;'>No records yet.</div>"; return; }
+      let html = "";
+      data.forEach((item, i) => {
+        html += `<div class="lb-row"><span class="lb-rank">#${i+1}</span><span class="lb-name">${item.n}</span><span class="lb-score">${item.s}</span></div>`;
+      });
+      list.innerHTML = html;
+    } catch(e) {}
+  }
+
+  function restart() { if(isDuel) startDuel(diff); else startGame(diff); }
+  function goMenu() {
+    clearInterval(timer);
+    clearTimeout(botTimer);
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'block';
+    loadLeaderboard();
+  }
+
+  loadLeaderboard();
+</script>
+</body>
+</html>
